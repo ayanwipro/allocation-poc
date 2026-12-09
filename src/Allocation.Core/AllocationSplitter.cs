@@ -49,8 +49,10 @@ public static class AllocationSplitter
         }
 
         var remainingUnits = units - (int)allocatedUnits;
+
+        // Distribute leftover units to the largest fractional remainders first (largest remainder method).
         foreach (var remainder in remainders
-                     .OrderBy(item => item.Fraction)
+                     .OrderByDescending(item => item.Fraction)
                      .ThenBy(item => item.Store, StringComparer.Ordinal)
                      .Take(remainingUnits))
         {
