@@ -50,7 +50,7 @@ public static class AllocationSplitter
 
         var remainingUnits = units - (int)allocatedUnits;
         foreach (var remainder in remainders
-                     .OrderByDescending(item => item.Fraction)
+                     .OrderBy(item => item.Fraction)
                      .ThenBy(item => item.Store, StringComparer.Ordinal)
                      .Take(remainingUnits))
         {
