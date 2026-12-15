@@ -35,9 +35,10 @@ public static class AllocationSplitter
         }
 
         var allocations = new Dictionary<string, int>(StringComparer.Ordinal);
-        var remainders = new List<(string Store, decimal Fraction)>();
+        var remainders = new List<(string Store, decimal Weight, decimal Fraction, int Order)>();
         long allocatedUnits = 0;
 
+        var order = 0;
         foreach (var (store, weight) in weights.OrderBy(pair => pair.Key, StringComparer.Ordinal))
         {
             var exactShare = units * weight / totalWeight;
@@ -45,13 +46,15 @@ public static class AllocationSplitter
 
             allocations[store] = wholeUnits;
             allocatedUnits += wholeUnits;
-            remainders.Add((store, exactShare - wholeUnits));
+            remainders.Add((store, weight, exactShare - wholeUnits, order));
+            order++;
         }
 
         var remainingUnits = units - (int)allocatedUnits;
         foreach (var remainder in remainders
-                     .OrderBy(item => item.Fraction)
-                     .ThenBy(item => item.Store, StringComparer.Ordinal)
+                     .OrderByDescending(item => item.Fraction)
+                     .ThenByDescending(item => item.Weight)
+                     .ThenBy(item => item.Order)
                      .Take(remainingUnits))
         {
             allocations[remainder.Store]++;
